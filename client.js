@@ -1032,7 +1032,7 @@ window.__ModuleLoader__.load({
 
     // 'settingsScope' was removed in DSH 0.1.7 (replaced by 'configForms') and
     // must not be a hard inject, or this client half never activates there.
-    const inject = ['slots', 'locale', 'remote', 'remote.credentials', 'connection']
+    const inject = ['slots', 'locale', 'remote', 'remote:credentials', 'connection']
 
     function apply(ctx) {
       ensureSelectCss()
