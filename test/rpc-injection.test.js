@@ -50,6 +50,7 @@ async function loadHost() {
 
 function createHostContext() {
   const routes = []
+  const handleCalls = []
   const webServer = {
     register(route) {
       routes.push(route)
@@ -61,9 +62,11 @@ function createHostContext() {
     let scoped
     const connection = {
       rpc: {
-        handle(channel, handler) {
+        handle(...args) {
           // Mirror dsh-client-connection: rpc is scoped to the context that
           // read connection, and registration reads that owner's webServer.
+          handleCalls.push(args)
+          const [channel, handler] = args
           return scoped.effect(
             () => scoped.webServer.register({ kind: 'prefix', path: channel, handler }),
             `client-connection: ${channel} rpc channel`,
@@ -103,16 +106,20 @@ function createHostContext() {
       callback(createScopedContext(dependencies))
     },
   }
-  return { ctx, routes }
+  return { ctx, routes, handleCalls }
 }
 
 test('RPC registration injects webServer into the connection owner context', async () => {
   const { apply, RPC_CHANNEL } = await loadHost()
-  const { ctx, routes } = createHostContext()
+  const { ctx, routes, handleCalls } = createHostContext()
 
   apply(ctx, {})
 
   assert.equal(routes.length, 1)
   assert.equal(routes[0].path, RPC_CHANNEL)
   assert.equal(routes[0].kind, 'prefix')
+  // DSH 0.4.x rpc.handle(channel, handler) takes no per-channel authority option;
+  // a stale third argument is silently ignored, so keep the call two-argument.
+  assert.equal(handleCalls.length, 1)
+  assert.equal(handleCalls[0].length, 2)
 })

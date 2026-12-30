@@ -5,7 +5,7 @@
  *   - `image-gen`          catalog of image providers + models (Settings → 生图配置)
  *   - `image-gen-runtime`  the single selected model the tool uses (Settings → 插件 → 插件配置)
  *
- * Registers `image_generate` and a loopback RPC channel for the toolview gallery.
+ * Registers `image_generate` and an authenticated RPC channel for the toolview gallery.
  */
 import z from '@deepseek-ai/schemastery'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
@@ -786,7 +786,7 @@ function registerRpc(ctx) {
       } catch (error) {
         return failure(error)
       }
-    }, { authority: 'loopback' }), 'dsh-image-generation: /image-gen rpc channel')
+    }), 'dsh-image-generation: /image-gen rpc channel')
   })
 }
 
